@@ -3,12 +3,15 @@ import { ChevronRight } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 import { useViewMode } from "../context/ViewModeContext";
 import { getResponsiveImageProps } from "../services/api";
+import { useLive3d } from "../motion/useLive3d";
 
 function CategoryCard({ category, onClick, priority = false }) {
   const { t, getLocalizedField } = useLanguage();
   const { viewMode } = useViewMode();
   const title = getLocalizedField(category.title || category.name);
   const productsCount = category.products?.length || 0;
+  const boardRef = useLive3d("hang");
+  const rowRef = useLive3d("tile", viewMode);
   const gridPriority = priority && viewMode !== "list";
 
   const listImgProps = getResponsiveImageProps(category.image, {
@@ -28,8 +31,9 @@ function CategoryCard({ category, onClick, priority = false }) {
       {/* ─── MOBILE LIST VIEW ROW (visible only when viewMode === 'list' on mobile/tablet < 1024px) ─── */}
       {viewMode === "list" && (
         <div
+          ref={rowRef}
           onClick={() => onClick(category)}
-          className="lg:hidden w-full pt-3.5 first:pt-0 flex items-center justify-between gap-3.5 sm:gap-4 cursor-pointer group select-none bg-transparent"
+          className="tile lg:hidden w-full p-2.5 flex items-center justify-between gap-3.5 sm:gap-4 cursor-pointer group select-none"
           role="button"
           tabIndex={0}
           onKeyDown={(e) => {
@@ -73,10 +77,9 @@ function CategoryCard({ category, onClick, priority = false }) {
 
       {/* ─── GRID CARD (Used on mobile when viewMode === 'grid', and ALWAYS on desktop >= lg) ─── */}
       <div
+        ref={boardRef}
         onClick={() => onClick(category)}
-        className={`group relative w-full flex-col rounded-3xl overflow-hidden cursor-pointer shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 bg-white dark:bg-zinc-900 border border-gray-200/80 dark:border-zinc-800 ${
-          viewMode === "list" ? "hidden lg:flex" : "flex"
-        }`}
+        className={`board group ${viewMode === "list" ? "hidden lg:flex" : "flex"}`}
         role="button"
         tabIndex={0}
         onKeyDown={(e) => {
@@ -87,8 +90,7 @@ function CategoryCard({ category, onClick, priority = false }) {
         }}
         aria-label={title}
       >
-        {/* Food presentation dish image container */}
-        <div className="relative w-full aspect-[4/3] overflow-hidden bg-gray-100 dark:bg-zinc-800">
+        <div className="board-photo aspect-[4/3]">
           <img
             src={gridImgProps.src}
             srcSet={gridImgProps.srcSet}
@@ -97,18 +99,12 @@ function CategoryCard({ category, onClick, priority = false }) {
             loading={gridPriority ? "eager" : "lazy"}
             fetchPriority={gridPriority ? "high" : "auto"}
             decoding="async"
-            className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"
+            className="w-full h-full object-cover object-center"
           />
-          {/* Subtle hover gradient sheen */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
         </div>
-
-        {/* Bottom banner overlay / bar: Dark brownish-black translucent strip with bold Georgian text */}
-        <div className="w-full bg-[#1c1917]/95 dark:bg-black/90 py-3.5 px-4 text-center border-t border-stone-800/40">
-          <h3 className="text-white font-bold text-base sm:text-lg tracking-wide leading-snug truncate">
-            {title}
-          </h3>
-        </div>
+        <h3 className="plaque board-title">
+          <span>{title}</span>
+        </h3>
       </div>
     </>
   );

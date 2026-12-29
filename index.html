@@ -6,12 +6,13 @@
     <title>StaroPub - სტარო პაბი</title>
     <meta name="description" content="StaroPub-ის ციფრული მენიუ — ჩეხური და ევროპული ლუდი, საფირმო ნეკნები გლდანში." />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png" />
+    <meta name="theme-color" content="#20150d" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <!-- Apply the saved theme and language before first paint to avoid a light/dark flash. -->
     <script>
       try {
         var t = localStorage.getItem("app_theme");
-        if (t === "dark" || (!t && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        if (t !== "light") {
           document.documentElement.classList.add("dark");
         }
         var l = localStorage.getItem("app_lang");
@@ -23,7 +24,7 @@
     <link rel="preload" href="/api/settings" as="fetch" crossorigin="anonymous" />
     <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
   </head>
-  <body class="bg-gray-50 text-gray-900 antialiased dark:bg-zinc-950 dark:text-zinc-100 transition-colors duration-200">
+  <body class="bg-[#23402f] text-gray-900 antialiased dark:bg-[#0a1710] dark:text-zinc-100 transition-colors duration-200">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

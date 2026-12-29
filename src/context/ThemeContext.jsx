@@ -2,14 +2,13 @@ import React, { createContext, useContext, useState, useEffect, useMemo, useCall
 
 const ThemeContext = createContext(null);
 
-// index.html applies the stored/system theme before first paint; read the same source here.
+// Evening in the pub (dark) is the default; index.html applies the same rule before first paint.
 function getInitialTheme() {
   try {
     const saved = localStorage.getItem("app_theme");
     if (saved === "dark" || saved === "light") return saved;
-    if (window.matchMedia?.("(prefers-color-scheme: dark)").matches) return "dark";
   } catch {}
-  return "light";
+  return "dark";
 }
 
 export function ThemeProvider({ children }) {

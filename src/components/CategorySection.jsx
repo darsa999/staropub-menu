@@ -18,12 +18,10 @@ export default function CategorySection({ category, isFirstSection = false }) {
       className="scroll-mt-40 mb-14 transition-all"
     >
       {/* Category Heading: Clean, bold Georgian typography with count and right-aligned View Switcher */}
-      <div className="flex items-center justify-between mb-6 pb-2 border-b border-gray-100 dark:border-zinc-800">
+      <div className="flex items-center justify-between gap-3 mb-6">
         <div className="flex items-center space-x-3">
-          <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-gray-900 dark:text-white">
-            {title}
-          </h2>
-          <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-zinc-400">
+          <h2 className="plaque plaque-heading">{title}</h2>
+          <span className="text-sm font-bold min-w-8 text-center px-2 py-1 rounded-full bg-black/55 text-[#fdf3dc]">
             {products.length}
           </span>
         </div>
@@ -36,7 +34,7 @@ export default function CategorySection({ category, isFirstSection = false }) {
       <div
         className={
           viewMode === "list"
-            ? "flex flex-col gap-4 divide-y divide-gray-100 dark:divide-zinc-800 lg:divide-y-0 lg:grid lg:grid-cols-4 lg:gap-6 xl:gap-8 w-full"
+            ? "flex flex-col gap-3 lg:grid lg:grid-cols-4 lg:gap-6 xl:gap-8 w-full"
             : "grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6 xl:gap-8 w-full"
         }
       >

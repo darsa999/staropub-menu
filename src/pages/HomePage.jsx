@@ -1,10 +1,12 @@
 import React from "react";
-import { LayoutGrid } from "lucide-react";
+import { Beer, UtensilsCrossed } from "lucide-react";
 import SearchBar from "../components/SearchBar";
 import CategoriesGrid from "../components/CategoriesGrid";
 import ViewSwitcherToggle from "../components/ViewSwitcherToggle";
 import LoadError from "../components/LoadError";
 import { useLanguage } from "../context/LanguageContext";
+
+const cheers = () => window.dispatchEvent(new CustomEvent("staropub:cheers"));
 
 export default function HomePage({
   categories,
@@ -21,31 +23,35 @@ export default function HomePage({
 
   return (
     <div className="w-full">
-      {/* Search and Action Bar */}
+      {/* The 3D bar (PubBackdrop) shows through here; tapping it clinks the mugs. */}
+      <section className="hero" onClick={cheers}>
+        <div className="hero-copy">
+          <h2 className="hero-title">{t("heroTitle")}</h2>
+          <p className="hero-text">{t("footerSlogan")}</p>
+          <div className="flex flex-wrap gap-3" onClick={(e) => e.stopPropagation()}>
+            <button type="button" onClick={onViewAllProducts} className="btn-brass hero-button">
+              <UtensilsCrossed className="w-5 h-5" />
+              <span>{t("allProducts")}</span>
+            </button>
+            <button type="button" onClick={cheers} className="btn-glass hero-button">
+              <Beer className="w-5 h-5" />
+              <span>{t("cheers")}</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
       <SearchBar
         searchQuery={searchQuery}
         onSearchChange={onSearchChange}
-        onViewAllProducts={onViewAllProducts}
         onSearchSubmit={onSearchSubmit}
-        isAllProductsActive={false}
       />
 
-      {/* Section Title & Mobile View Switcher */}
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center space-x-3">
-          <div className="p-2 rounded-xl bg-amber-100 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400">
-            <LayoutGrid className="w-5 h-5 stroke-[2.2]" />
-          </div>
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
-            {t("categoriesTitle")}
-          </h2>
-        </div>
-
-        {/* Mobile-only View Switcher toggle */}
+      <div className="flex items-center justify-between gap-3 mb-9">
+        <h2 className="plaque plaque-heading">{t("categoriesTitle")}</h2>
         <ViewSwitcherToggle />
       </div>
 
-      {/* Strict 4-Column Categories Grid */}
       {loadError && !isLoading ? (
         <LoadError onRetry={onRetry} />
       ) : (

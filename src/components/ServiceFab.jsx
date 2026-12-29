@@ -81,7 +81,7 @@ export default function ServiceFab() {
     <>
       {/* ─── Floating Action Dock ─── */}
       {hasAnyService && (
-        <div className="fixed bottom-6 right-4 sm:right-6 z-40 flex items-center gap-2.5 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md p-1.5 rounded-full shadow-2xl border border-gray-200/90 dark:border-zinc-800 transition-all select-none">
+        <div className="fixed bottom-6 right-4 sm:right-6 z-40 flex items-center gap-2.5 bg-paper/95 dark:bg-zinc-900/95 backdrop-blur-md p-1.5 rounded-full shadow-2xl border border-gray-200/90 dark:border-zinc-800 transition-all select-none">
           {/* Waiter Button */}
           {isWaiterActive && (
             <button
@@ -100,7 +100,7 @@ export default function ServiceFab() {
             <button
               onClick={() => openModal("bill")}
               type="button"
-              className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-zinc-900 dark:bg-white hover:bg-zinc-800 dark:hover:bg-zinc-100 text-white dark:text-zinc-900 font-bold text-xs sm:text-sm shadow-xs transition active:scale-95 cursor-pointer"
+              className="flex items-center gap-2 px-3.5 py-2 rounded-full btn-brass font-bold text-xs sm:text-sm shadow-xs transition active:scale-95 cursor-pointer"
               title={t("requestBill")}
             >
               <Receipt className="w-4 h-4" />
@@ -120,7 +120,7 @@ export default function ServiceFab() {
           />
 
           <div
-            className="relative w-full max-w-sm bg-white dark:bg-zinc-900 rounded-3xl shadow-2xl border border-gray-200/80 dark:border-zinc-800 p-6 z-10 animate-in fade-in zoom-in-95 duration-200"
+            className="relative w-full max-w-sm bg-paper dark:bg-zinc-900 rounded-3xl shadow-2xl border border-gray-200/80 dark:border-zinc-800 p-6 z-10 board-in"
             role="dialog"
             aria-modal="true"
             aria-label={activeModal === "waiter" ? t("callWaiter") : t("requestBill")}
@@ -226,7 +226,7 @@ export default function ServiceFab() {
                 <button
                   type="submit"
                   disabled={submitting || !table.trim()}
-                  className="w-full py-3.5 px-4 rounded-xl font-bold text-sm text-white bg-amber-600 hover:bg-amber-500 shadow-md transition disabled:opacity-50 cursor-pointer"
+                  className="w-full py-3.5 px-4 rounded-xl font-bold text-sm btn-brass transition disabled:opacity-50 cursor-pointer"
                 >
                   {submitting ? t("submitting") : t("send")}
                 </button>

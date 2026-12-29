@@ -17,7 +17,7 @@ export default function ViewSwitcherToggle({ className = "" }) {
         onClick={() => setViewMode("grid")}
         className={`p-1.5 rounded-lg transition-all cursor-pointer ${
           viewMode === "grid"
-            ? "bg-white dark:bg-gray-900 text-black dark:text-white shadow-xs"
+            ? "bg-paper dark:bg-gray-900 text-black dark:text-white shadow-xs"
             : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
         }`}
         aria-label="Grid View"
@@ -32,7 +32,7 @@ export default function ViewSwitcherToggle({ className = "" }) {
         onClick={() => setViewMode("list")}
         className={`p-1.5 rounded-lg transition-all cursor-pointer ${
           viewMode === "list"
-            ? "bg-white dark:bg-gray-900 text-black dark:text-white shadow-xs"
+            ? "bg-paper dark:bg-gray-900 text-black dark:text-white shadow-xs"
             : "text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
         }`}
         aria-label="List View"

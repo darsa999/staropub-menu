@@ -75,7 +75,7 @@ export default function ReviewModal() {
 
       {/* Modal Dialog */}
       <div
-        className="relative w-full max-w-md bg-white dark:bg-zinc-900 rounded-3xl shadow-2xl border border-gray-200/80 dark:border-zinc-800 p-6 z-10 animate-in fade-in zoom-in-95 duration-200"
+        className="relative w-full max-w-md bg-paper dark:bg-zinc-900 rounded-3xl shadow-2xl border border-gray-200/80 dark:border-zinc-800 p-6 z-10 board-in"
         role="dialog"
         aria-modal="true"
         aria-label={t("leaveReview")}
@@ -203,7 +203,7 @@ export default function ReviewModal() {
             <button
               type="submit"
               disabled={submitting || !comment.trim()}
-              className="w-full py-3 px-4 rounded-xl font-bold text-sm text-white bg-zinc-900 hover:bg-zinc-800 dark:bg-amber-600 dark:hover:bg-amber-500 shadow-md transition disabled:opacity-50 cursor-pointer"
+              className="w-full py-3 px-4 rounded-xl font-bold text-sm btn-brass transition disabled:opacity-50 cursor-pointer"
             >
               {submitting ? t("submitting") : t("send")}
             </button>

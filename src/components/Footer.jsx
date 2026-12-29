@@ -8,7 +8,7 @@ export default function Footer({ onNavHome, onNavAbout }) {
   const { settings, isSettingsLoaded } = useSettings();
 
   return (
-    <footer className="bg-zinc-950 text-zinc-400 mt-20 border-t border-zinc-800/80">
+    <footer className="wood-beam wood-beam-foot text-zinc-300 mt-20">
       <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-12 pb-12 border-b border-zinc-800">
           
@@ -41,7 +41,7 @@ export default function Footer({ onNavHome, onNavAbout }) {
                 {t("restaurantName")}
               </span>
             </div>
-            <p className="text-sm text-zinc-400 leading-relaxed max-w-sm">
+            <p className="text-sm text-zinc-300 leading-relaxed max-w-sm">
               {t("footerSlogan")}
             </p>
           </div>
@@ -57,7 +57,7 @@ export default function Footer({ onNavHome, onNavAbout }) {
                   <Phone className="w-4 h-4" />
                 </div>
                 <div>
-                  <span className="text-xs text-zinc-500 block">{t("phone")}</span>
+                  <span className="text-xs text-zinc-400 block">{t("phone")}</span>
                   <a
                     href="tel:+995595931119"
                     className="text-zinc-200 hover:text-amber-400 transition-colors font-medium"
@@ -71,7 +71,7 @@ export default function Footer({ onNavHome, onNavAbout }) {
                   <Mail className="w-4 h-4" />
                 </div>
                 <div>
-                  <span className="text-xs text-zinc-500 block">{t("email")}</span>
+                  <span className="text-xs text-zinc-400 block">{t("email")}</span>
                   <a
                     href="mailto:staropub25@gmail.com"
                     className="text-zinc-200 hover:text-amber-400 transition-colors font-medium break-all"
@@ -139,7 +139,7 @@ export default function Footer({ onNavHome, onNavAbout }) {
         </div>
 
         {/* Copyright Note */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-zinc-500 space-y-3 sm:space-y-0">
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-zinc-400 space-y-3 sm:space-y-0">
           <p>{t("copyright")}</p>
           <p className="flex items-center space-x-1">
             <span>StaroPub Gastro Lounge • All Rights Reserved</span>

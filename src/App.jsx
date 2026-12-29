@@ -3,6 +3,7 @@ import Header from "./components/Header";
 import StickyCategoryNav from "./components/StickyCategoryNav";
 import LanguageDrawer from "./components/LanguageDrawer";
 import CartDrawer from "./components/CartDrawer";
+import PubBackdrop from "./components/PubBackdrop";
 import Footer from "./components/Footer";
 import HomePage from "./pages/HomePage";
 import CatalogPage from "./pages/CatalogPage";
@@ -143,7 +144,8 @@ function MainApp() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50/70 dark:bg-zinc-950 text-gray-900 dark:text-zinc-100 transition-colors duration-200">
+    <div className="pub-page min-h-screen flex flex-col text-gray-900 dark:text-zinc-100">
+      <PubBackdrop view={currentView} />
       <Header
         onOpenLanguageDrawer={openLanguageDrawer}
         onLogoClick={handleLogoClick}
@@ -161,7 +163,7 @@ function MainApp() {
       <main className="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 pb-20">
         <ErrorBoundary key={currentView}>
           {currentView === "home" && (
-            <div className="pt-6">
+            <div>
               <HomePage
                 categories={menuData}
                 isLoading={isLoading}

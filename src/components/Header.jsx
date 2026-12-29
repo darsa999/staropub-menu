@@ -88,11 +88,11 @@ function CartButton({ totalCount, openCart }) {
     <button
       onClick={openCart}
       type="button"
-      className="relative p-1 text-gray-700 dark:text-gray-200 hover:text-black dark:hover:text-white transition cursor-pointer focus:outline-none"
+      className="relative p-1 text-[#fdf3dc] hover:text-white transition cursor-pointer focus:outline-none"
       aria-label="Shopping Cart"
     >
-      <ShoppingCart className="w-6 h-6 text-gray-700 dark:text-gray-200" strokeWidth={1.8} />
-      <span className="absolute -top-2 -right-2 bg-black dark:bg-white text-white dark:text-black text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-sm select-none">
+      <ShoppingCart className="w-6 h-6" strokeWidth={1.8} />
+      <span className="absolute -top-2 -right-2 bg-[#e3b765] text-[#20150d] text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-sm select-none">
         {totalCount}
       </span>
     </button>
@@ -153,7 +153,7 @@ export default function Header({ onOpenLanguageDrawer, onLogoClick, onNavigateTo
   useBodyScrollLock(isMobileMenuOpen);
 
   return (
-    <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-white/90 dark:bg-zinc-900/90 border-b border-gray-200/80 dark:border-zinc-800 transition-colors duration-200">
+    <header className="wood-beam sticky top-0 z-40 w-full">
       <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
           
@@ -182,11 +182,11 @@ export default function Header({ onOpenLanguageDrawer, onLogoClick, onNavigateTo
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="text-xs font-semibold tracking-wider uppercase text-amber-700 dark:text-amber-400">
+                <span className="text-xs font-semibold tracking-wider uppercase text-[#e3b765]">
                   PUB &amp; RESTAURANT
                 </span>
               </div>
-              <h1 className="text-base sm:text-lg md:text-xl font-extrabold tracking-tight text-gray-900 dark:text-white leading-tight group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+              <h1 className="text-base sm:text-lg md:text-xl font-extrabold tracking-tight text-[#fdf3dc] leading-tight group-hover:text-[#f0c878] transition-colors">
                 StaroPub-სტარო პაბი
               </h1>
             </div>
@@ -260,7 +260,7 @@ export default function Header({ onOpenLanguageDrawer, onLogoClick, onNavigateTo
             <button
               onClick={() => setIsMobileMenuOpen(true)}
               type="button"
-              className="p-2 rounded-xl text-gray-800 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-800 transition"
+              className="p-2.5 rounded-xl text-[#fdf3dc] hover:bg-white/10 transition"
               aria-label="Open menu"
             >
               <Menu className="w-6 h-6 stroke-[2]" />
@@ -282,7 +282,7 @@ export default function Header({ onOpenLanguageDrawer, onLogoClick, onNavigateTo
 
           {/* Drawer container: fixed top-0 right-0 h-full w-[85%] max-w-sm bg-white dark:bg-gray-900 shadow-2xl z-50 flex flex-col p-6 overflow-y-auto */}
           <div
-            className="fixed top-0 right-0 h-full w-[85%] max-w-sm bg-white dark:bg-gray-900 shadow-2xl z-50 flex flex-col p-6 overflow-y-auto border-l border-gray-200 dark:border-gray-800 animate-in slide-in-from-right duration-300"
+            className="fixed top-0 right-0 h-full w-[85%] max-w-sm bg-paper dark:bg-gray-900 shadow-2xl z-50 flex flex-col p-6 overflow-y-auto border-l border-gray-200 dark:border-gray-800 door-in"
             role="dialog"
             aria-modal="true"
             aria-label="Navigation Menu"
@@ -465,13 +465,13 @@ export default function Header({ onOpenLanguageDrawer, onLogoClick, onNavigateTo
                     openCart();
                   }}
                   type="button"
-                  className="w-full flex items-center justify-between p-4 rounded-2xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-bold shadow-lg hover:bg-gray-800 dark:hover:bg-gray-100 transition-all active:scale-[0.99] text-left cursor-pointer"
+                  className="w-full flex items-center justify-between p-4 rounded-2xl btn-brass font-bold text-left cursor-pointer"
                 >
                   <span className="flex items-center gap-3">
                     <ShoppingCart className="w-5 h-5" strokeWidth={2} />
                     <span className="text-base font-bold">{t("cartTitle")}</span>
                   </span>
-                  <span className="px-3 py-1 rounded-full bg-amber-500 text-white text-xs font-bold shadow-xs">
+                  <span className="px-3 py-1 rounded-full bg-[#20150d] text-[#fdf3dc] text-xs font-bold">
                     {totalCount}
                   </span>
                 </button>

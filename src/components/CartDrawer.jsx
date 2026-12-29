@@ -77,7 +77,7 @@ export default function CartDrawer() {
 
       {/* Slide-out Panel */}
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-        <div role="dialog" aria-modal="true" aria-label={t("cartTitle")} className="w-screen max-w-md bg-white dark:bg-zinc-900 shadow-2xl flex flex-col border-l border-gray-200 dark:border-zinc-800">
+        <div role="dialog" aria-modal="true" aria-label={t("cartTitle")} className="door-in w-screen max-w-md bg-paper dark:bg-zinc-900 shadow-2xl flex flex-col border-l border-gray-200 dark:border-zinc-800">
           
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100 dark:border-zinc-800">
@@ -159,7 +159,7 @@ export default function CartDrawer() {
                       <div className="flex items-center space-x-2 mt-2">
                         <button
                           onClick={() => updateQuantity(product.id, -1)}
-                          className="w-6 h-6 rounded-lg bg-white dark:bg-zinc-700 border border-gray-200 dark:border-zinc-600 flex items-center justify-center text-gray-700 dark:text-zinc-200 hover:bg-gray-100 transition-colors"
+                          className="w-6 h-6 rounded-lg bg-paper dark:bg-zinc-700 border border-gray-200 dark:border-zinc-600 flex items-center justify-center text-gray-700 dark:text-zinc-200 hover:bg-gray-100 transition-colors"
                           aria-label="Decrease quantity"
                         >
                           <Minus className="w-3 h-3" />
@@ -169,7 +169,7 @@ export default function CartDrawer() {
                         </span>
                         <button
                           onClick={() => updateQuantity(product.id, 1)}
-                          className="w-6 h-6 rounded-lg bg-white dark:bg-zinc-700 border border-gray-200 dark:border-zinc-600 flex items-center justify-center text-gray-700 dark:text-zinc-200 hover:bg-gray-100 transition-colors"
+                          className="w-6 h-6 rounded-lg bg-paper dark:bg-zinc-700 border border-gray-200 dark:border-zinc-600 flex items-center justify-center text-gray-700 dark:text-zinc-200 hover:bg-gray-100 transition-colors"
                           aria-label="Increase quantity"
                         >
                           <Plus className="w-3 h-3" />
@@ -225,7 +225,7 @@ export default function CartDrawer() {
                   value={table}
                   onChange={(e) => setTable(e.target.value)}
                   placeholder={t("tableNumberPlaceholder")}
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-zinc-700 bg-white dark:bg-zinc-800/80 text-gray-900 dark:text-white font-bold text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-zinc-700 bg-paper dark:bg-zinc-800/80 text-gray-900 dark:text-white font-bold text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
                 />
               </div>
 
@@ -240,7 +240,7 @@ export default function CartDrawer() {
                   onClick={handleCheckout}
                   disabled={submitting}
                   type="button"
-                  className="w-full py-3.5 px-4 rounded-2xl bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 font-semibold text-sm hover:bg-zinc-800 dark:hover:bg-zinc-100 shadow-md flex items-center justify-center space-x-2 transition-all active:scale-[0.99] disabled:opacity-60"
+                  className="w-full py-3.5 px-4 rounded-2xl btn-brass font-semibold text-sm shadow-md flex items-center justify-center space-x-2 transition-all active:scale-[0.99] disabled:opacity-60"
                 >
                   <span>{submitting ? t("submitting") : t("checkout")}</span>
                   <ArrowRight className="w-4 h-4" />

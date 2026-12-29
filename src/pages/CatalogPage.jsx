@@ -23,7 +23,7 @@ export default function CatalogPage({
         <button
           onClick={onBackToHome}
           type="button"
-          className="inline-flex items-center space-x-2 text-sm font-semibold text-gray-600 dark:text-zinc-400 hover:text-gray-900 dark:hover:text-white transition-colors py-1.5 px-3 rounded-xl hover:bg-gray-100 dark:hover:bg-zinc-800"
+          className="inline-flex items-center space-x-2 text-sm font-semibold text-[#fdf3dc] bg-black/45 hover:bg-black/65 transition-colors py-2.5 px-4 rounded-xl"
         >
           <ArrowLeft className="w-4 h-4 stroke-[2.2]" />
           <span>{t("backToCategories")}</span>
@@ -32,7 +32,7 @@ export default function CatalogPage({
         {searchQuery && (
           <button
             onClick={() => onSearchChange("")}
-            className="text-xs text-amber-700 dark:text-amber-400 font-medium hover:underline flex items-center space-x-1"
+            className="text-xs text-[#fdf3dc] bg-black/45 rounded-xl py-2.5 px-3 font-medium hover:underline flex items-center space-x-1"
           >
             <span>{t("clearSearch")}</span>
             <X className="w-3 h-3" />
@@ -63,7 +63,7 @@ export default function CatalogPage({
                 {[1, 2, 3, 4].map((i) => (
                   <div
                     key={i}
-                    className="bg-white dark:bg-zinc-900 rounded-3xl p-3.5 border border-gray-200/60 dark:border-zinc-800"
+                    className="tile p-3"
                   >
                     <div className="w-full aspect-[4/3] rounded-2xl bg-gray-200 dark:bg-zinc-800 mb-3.5" />
                     <div className="h-4 bg-gray-200 dark:bg-zinc-800 rounded w-3/4 mb-2" />
@@ -79,7 +79,7 @@ export default function CatalogPage({
 
       {/* Empty State when live search returns zero results */}
       {!isLoading && categories.length === 0 && searchQuery && (
-        <div className="py-24 text-center flex flex-col items-center justify-center bg-white dark:bg-zinc-900/60 rounded-3xl border border-dashed border-gray-300 dark:border-zinc-800 p-8 my-6">
+        <div className="py-24 text-center flex flex-col items-center justify-center bg-paper dark:bg-zinc-900 rounded-3xl border border-dashed border-gray-300 dark:border-zinc-800 p-8 my-6">
           <div className="w-16 h-16 rounded-full bg-amber-100 dark:bg-amber-950/40 text-amber-600 flex items-center justify-center mb-4">
             <UtensilsCrossed className="w-8 h-8 opacity-70" />
           </div>
@@ -91,7 +91,7 @@ export default function CatalogPage({
           </p>
           <button
             onClick={() => onSearchChange("")}
-            className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-2xl bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 text-sm font-semibold hover:bg-zinc-800 transition-all shadow-sm"
+            className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-2xl btn-brass text-sm font-semibold transition-all shadow-sm"
           >
             <X className="w-4 h-4" />
             <span>{t("clearSearch")}</span>

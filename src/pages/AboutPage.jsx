@@ -27,7 +27,7 @@ export default function AboutPage({ onBackToHome }) {
         <button
           onClick={onBackToHome}
           type="button"
-          className="inline-flex items-center space-x-2 text-sm font-semibold text-gray-600 dark:text-zinc-400 hover:text-gray-900 dark:hover:text-white transition-colors py-1.5 px-3 rounded-xl hover:bg-gray-100 dark:hover:bg-zinc-800"
+          className="inline-flex items-center space-x-2 text-sm font-semibold text-[#fdf3dc] bg-black/45 hover:bg-black/65 transition-colors py-2.5 px-4 rounded-xl"
         >
           <ArrowLeft className="w-4 h-4 stroke-[2.2]" />
           <span>{t("backToMenu")}</span>
@@ -37,21 +37,10 @@ export default function AboutPage({ onBackToHome }) {
       {/* ─── SECTION 1: 360° Interior Tour Hero Block ─── */}
       <section
         id="virtual-tour-section"
-        className="relative w-full min-h-[400px] sm:min-h-[480px] rounded-3xl overflow-hidden border border-amber-900/20 dark:border-zinc-800 shadow-xl bg-zinc-950 flex flex-col items-center justify-center p-6 sm:p-10 text-center group"
+        className="relative w-full min-h-[400px] sm:min-h-[480px] rounded-3xl overflow-hidden border border-[#b8862f]/60 shadow-xl flex flex-col items-center justify-center p-6 sm:p-10 text-center group"
       >
-        {/* Atmospheric Pub Backdrop */}
-        <div className="absolute inset-0 z-0">
-          <img
-            src="/Images/staropub_main.jpg"
-            alt="StaroPub Interior"
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
-            className="w-full h-full object-cover object-center scale-105 group-hover:scale-110 transition-transform duration-1000 ease-out opacity-40 filter blur-[1px]"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/75 to-black/60" />
-          <div className="absolute inset-0 bg-radial from-amber-500/10 via-transparent to-black/80" />
-        </div>
+        {/* The 3D pub (PubBackdrop) is the picture; only shade it enough to read the text. */}
+        <div className="absolute inset-0 z-0 bg-gradient-to-t from-black/85 via-black/60 to-black/30" />
 
         {/* 360° Interactive Placeholder Center Content */}
         <div className="relative z-10 max-w-2xl mx-auto flex flex-col items-center">
@@ -78,14 +67,14 @@ export default function AboutPage({ onBackToHome }) {
             <span>ვირტუალური 360° ტური მალე დაემატება</span>
           </div>
 
-          <p className="mt-4 text-xs sm:text-sm text-zinc-300/80 max-w-lg leading-relaxed">
+          <p className="mt-4 text-xs sm:text-sm text-[#f4e5c6] max-w-lg leading-relaxed">
             ჩაეფელით სტაროპაბის ავთენტურ გარემოში, დაათვალიერეთ დარბაზი და მყუდრო სივრცეები პირდაპირ თქვენი მოწყობილობიდან.
           </p>
         </div>
       </section>
 
       {/* ─── SECTION 2: Contact, Working Hours & Google Maps Card ─── */}
-      <section className="mt-8 rounded-3xl p-6 sm:p-8 lg:p-10 bg-[#F5F2EB] dark:bg-zinc-900 border border-amber-900/10 dark:border-zinc-800 shadow-sm transition-colors">
+      <section className="mt-8 rounded-3xl p-6 sm:p-8 lg:p-10 bg-paper dark:bg-zinc-900 border border-[#b8862f]/50 shadow-sm transition-colors">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10">
           
           {/* ── LEFT COLUMN: Information, Status, Schedule & Contacts ── */}
@@ -139,7 +128,7 @@ export default function AboutPage({ onBackToHome }) {
               {/* Call Action Button */}
               <a
                 href={`tel:${contactPhone.replace(/\s+/g, "")}`}
-                className="w-full bg-[#E8830C] hover:bg-[#D47506] active:scale-[0.99] text-white font-bold py-3.5 px-6 rounded-2xl flex items-center justify-center gap-3 transition-all duration-200 shadow-md shadow-amber-600/20 text-sm sm:text-base"
+                className="w-full btn-brass font-bold py-3.5 px-6 rounded-2xl flex items-center justify-center gap-3 transition-all duration-200 text-sm sm:text-base"
               >
                 <Phone className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
                 <span>დარეკვა: {contactPhone}</span>
