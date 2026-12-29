@@ -1,14 +1,16 @@
 import {
   ACESFilmicToneMapping, AdditiveBlending, AmbientLight, BoxGeometry, BufferAttribute, BufferGeometry,
-  CanvasTexture, CircleGeometry, Color, ConeGeometry, CylinderGeometry, DirectionalLight, DoubleSide, Fog, Group,
-  InstancedMesh, LatheGeometry, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D,
+  CanvasTexture, CircleGeometry, Color, ConeGeometry, CylinderGeometry, DirectionalLight, DoubleSide, Fog, Group, HalfFloatType,
+  InstancedMesh, LatheGeometry, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, NoToneMapping, Object3D,
   PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, PointLight, Points, PointsMaterial,
   RepeatWrapping, Scene, SphereGeometry, SpotLight, Sprite, SpriteMaterial, SRGBColorSpace,
-  TextureLoader, TorusGeometry, TubeGeometry, CatmullRomCurve3, Vector2, Vector3, WebGLRenderer,
+  TextureLoader, TorusGeometry, Vector2, WebGLRenderer, WebGLRenderTarget,
 } from "three";
+import { buildBottles, buildMug, createMugKit } from "./glassware";
 
 const { lerp, clamp, damp } = MathUtils;
 const BRASS = 0xc99a45;
+const SHELVES = [1.45, 2.85, 4.25];
 
 /* ── Small helpers ─────────────────────────────────────────────────────── */
 
@@ -49,10 +51,12 @@ function buildEnvironment(renderer) {
   panel(0xffc070, 9, 2.4, 1.6, -4, 5, 3);
   panel(0xffd9a0, 7, 1.2, 4, 5.5, 1.5, 3);
   panel(0xffffff, 3, 0.7, 5, -6, 1, 1);
+  panel(0xffe6c0, 12, 0.35, 3.4, 3.2, 3, 5);
+  panel(0xffe6c0, 12, 0.35, 3.4, 4.1, 3, 4.6);
   panel(0x2f6b4a, 1.2, 12, 5, 0, 1, -7);
   panel(0x6b3a18, 1, 12, 12, 0, -4, 0);
   const pmrem = new PMREMGenerator(renderer);
-  const env = pmrem.fromScene(room, 0.03).texture;
+  const env = pmrem.fromScene(room, 0, 0.1, 100, { size: 512 }).texture;
   pmrem.dispose();
   room.traverse((o) => {
     o.geometry?.dispose();
@@ -62,146 +66,6 @@ function buildEnvironment(renderer) {
 }
 
 /* ── Props ─────────────────────────────────────────────────────────────── */
-
-const MUG_H = 1.55;
-const BEER_H = 1.2;
-
-function buildMug(random, handleSide) {
-  const mug = new Group();
-
-  // Dimpled pint glass: two rows of thumbprints pressed into the outer wall.
-  const glassGeo = lathe(
-    [[0, 0], [0.5, 0], [0.56, 0.04], [0.57, 0.14], ...Array.from({ length: 25 }, (_, i) => {
-      const t = i / 24;
-      return [0.55 + 0.045 * Math.sin(t * Math.PI) + 0.02 * t, 0.16 + t * 1.3];
-    }), [0.6, 1.5], [0.6, MUG_H], [0.55, MUG_H]],
-    80
-  );
-  const p = glassGeo.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i);
-    const y = p.getY(i);
-    const z = p.getZ(i);
-    if (y < 0.18 || y > 1.2) continue;
-    const row = (y - 0.18) / 0.51;
-    const around = (Math.atan2(z, x) / (Math.PI * 2)) * 10 + (Math.floor(row) % 2) * 0.5;
-    const du = (around - Math.floor(around) - 0.5) * 2;
-    const dv = (row - Math.floor(row) - 0.5) * 2;
-    const k = 1 - 0.13 * Math.max(0, 1 - du * du - dv * dv);
-    p.setX(i, x * k);
-    p.setZ(i, z * k);
-  }
-  glassGeo.computeVertexNormals();
-  const glassMat = new MeshStandardMaterial({
-    color: 0xfff4dc, roughness: 0.04, metalness: 0.35, transparent: true, opacity: 0.26,
-    envMapIntensity: 1.9, depthWrite: false,
-  });
-  const glass = new Mesh(glassGeo, glassMat);
-  glass.renderOrder = 3;
-
-  const handle = new Mesh(
-    new TubeGeometry(
-      new CatmullRomCurve3([
-        new Vector3(0.52, 1.3, 0), new Vector3(0.86, 1.32, 0), new Vector3(1.0, 1.05, 0),
-        new Vector3(0.95, 0.6, 0), new Vector3(0.78, 0.33, 0), new Vector3(0.52, 0.32, 0),
-      ]), 40, 0.075, 12
-    ),
-    new MeshStandardMaterial({
-      color: 0xffe9c4, roughness: 0.06, metalness: 0.4, transparent: true, opacity: 0.5, envMapIntensity: 1.8,
-    })
-  );
-  handle.renderOrder = 4;
-  if (handleSide < 0) handle.rotation.y = Math.PI;
-
-  const beerTex = canvasTexture(8, 256, (g, w, h) => {
-    const grad = g.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, "#ffd25e");
-    grad.addColorStop(0.35, "#f3a01f");
-    grad.addColorStop(1, "#a84c06");
-    g.fillStyle = grad;
-    g.fillRect(0, 0, w, h);
-  });
-  const beerGeo = new CylinderGeometry(0.525, 0.475, BEER_H, 40, 1);
-  beerGeo.translate(0, BEER_H / 2, 0);
-  const beer = new Mesh(
-    beerGeo,
-    new MeshStandardMaterial({
-      map: beerTex, emissive: 0xffffff, emissiveMap: beerTex, emissiveIntensity: 0.42, roughness: 0.12,
-    })
-  );
-  beer.position.y = 0.1;
-
-  // Foam: a creamy cap made of overlapping blobs that spill over the rim.
-  const foam = new Group();
-  const foamMat = new MeshStandardMaterial({ color: 0xfff3da, roughness: 0.95, emissive: 0x6a4a22, emissiveIntensity: 0.28 });
-  const blob = new SphereGeometry(1, 18, 14);
-  const addBlob = (x, y, z, sx, sy = sx) => {
-    const m = new Mesh(blob, foamMat);
-    m.position.set(x, y, z);
-    m.scale.set(sx, sy, sx);
-    foam.add(m);
-  };
-  addBlob(0, 0.1, 0, 0.54, 0.2);
-  for (let i = 0; i < 15; i++) {
-    const a = (i / 15) * Math.PI * 2 + random() * 0.3;
-    const r = 0.36 + random() * 0.12;
-    addBlob(Math.cos(a) * r, 0.14 + random() * 0.08, Math.sin(a) * r, 0.14 + random() * 0.09);
-  }
-  for (let i = 0; i < 7; i++) {
-    const a = random() * Math.PI * 2;
-    const r = random() * 0.25;
-    addBlob(Math.cos(a) * r, 0.24 + random() * 0.07, Math.sin(a) * r, 0.17 + random() * 0.07);
-  }
-  for (const [a, len] of [[1.1, 0.2], [1.75, 0.33], [2.3, 0.15]]) {
-    addBlob(Math.cos(a) * 0.59, 0.16 - len / 2, Math.sin(a) * 0.59, 0.075, len / 1.4);
-  }
-
-  // Bubbles climb between beer and glass.
-  const count = 70;
-  const pos = new Float32Array(count * 3);
-  const speed = new Float32Array(count);
-  for (let i = 0; i < count; i++) {
-    const a = random() * Math.PI * 2;
-    pos.set([Math.cos(a), random(), Math.sin(a)], i * 3);
-    speed[i] = 0.12 + random() * 0.3;
-  }
-  const bubbleUnits = pos.slice();
-  const bubbleGeo = new BufferGeometry();
-  bubbleGeo.setAttribute("position", new BufferAttribute(pos, 3));
-  const bubbles = new Points(
-    bubbleGeo,
-    new PointsMaterial({ color: 0xffe9a8, size: 0.03, transparent: true, opacity: 0.8, depthWrite: false })
-  );
-  bubbles.frustumCulled = false;
-  bubbles.renderOrder = 2;
-
-  beer.castShadow = true;
-  glass.castShadow = true;
-  mug.add(beer, foam, bubbles, glass, handle);
-
-  return {
-    group: mug,
-    /** @param {number} level 0…1 how full the glass is */
-    update(level, dt) {
-      const h = Math.max(0.001, level);
-      beer.scale.y = h;
-      const top = 0.1 + BEER_H * h;
-      foam.position.y = top;
-      foam.visible = level > 0.04;
-      foam.scale.setScalar(lerp(0.86, 1, level));
-      const arr = bubbleGeo.attributes.position.array;
-      for (let i = 0; i < count; i++) {
-        bubbleUnits[i * 3 + 1] = (bubbleUnits[i * 3 + 1] + speed[i] * dt) % 1;
-        const u = bubbleUnits[i * 3 + 1];
-        const r = lerp(0.482, 0.532, u * h);
-        arr[i * 3] = bubbleUnits[i * 3] * r;
-        arr[i * 3 + 1] = 0.12 + u * BEER_H * h;
-        arr[i * 3 + 2] = bubbleUnits[i * 3 + 2] * r;
-      }
-      bubbleGeo.attributes.position.needsUpdate = true;
-    },
-  };
-}
 
 function buildSign(emblem) {
   // The pub's own emblem, cut out along its brass oval and hung on chains.
@@ -348,15 +212,8 @@ function buildShelves(scene, woodMat, random) {
     g.fillStyle = grad;
     g.fillRect(0, 0, w, h);
   });
-  const profiles = [
-    { pts: [[0, 0], [0.13, 0], [0.14, 0.04], [0.14, 0.5], [0.11, 0.62], [0.05, 0.74], [0.045, 0.95], [0.055, 0.96], [0.055, 1.0], [0, 1.0]], w: 0.36 },
-    { pts: [[0, 0], [0.17, 0], [0.18, 0.05], [0.17, 0.44], [0.08, 0.56], [0.055, 0.62], [0.055, 0.82], [0.07, 0.83], [0.07, 0.9], [0, 0.9]], w: 0.44 },
-    { pts: [[0, 0], [0.11, 0], [0.12, 0.03], [0.12, 0.68], [0.09, 0.78], [0.045, 0.84], [0.045, 1.08], [0, 1.08]], w: 0.31 },
-  ];
-  const colors = [0x1f6b3c, 0x7a3410, 0xd08a2a, 0x2c5a6a, 0xb9c7b0, 0x4b1a10];
-  const slots = profiles.map(() => []);
   const leds = [];
-  for (const y of [1.45, 2.85, 4.25]) {
+  for (const y of SHELVES) {
     const shelf = new Mesh(plank, woodMat);
     shelf.position.set(0, y, -2.75);
     shelf.receiveShadow = true;
@@ -368,45 +225,8 @@ function buildShelves(scene, woodMat, random) {
     led.position.set(0, y + 0.61, -3.1);
     leds.push(led);
     scene.add(shelf, led);
-    let x = -8;
-    while (x < 8) {
-      const kind = Math.floor(random() * 3);
-      const run = 2 + Math.floor(random() * 4); // bottles stand in small groups of one label
-      const color = colors[Math.floor(random() * colors.length)];
-      for (let k = 0; k < run && x < 8; k++) {
-        slots[kind].push([x, y + 0.06, -2.72 + (random() - 0.5) * 0.12, color]);
-        x += profiles[kind].w + 0.03;
-      }
-      x += 0.14 + random() * 0.25;
-    }
   }
-  const o = new Object3D();
-  const c = new Color();
-  profiles.forEach(({ pts }, kind) => {
-    const mesh = new InstancedMesh(
-      lathe(pts, 16),
-      new MeshStandardMaterial({ roughness: 0.08, metalness: 0.25, envMapIntensity: 1.3 }),
-      slots[kind].length
-    );
-    const label = new InstancedMesh(
-      new CylinderGeometry(pts[3][0] + 0.004, pts[3][0] + 0.004, 0.2, 16, 1, true),
-      new MeshStandardMaterial({ color: 0xe9d7ac, roughness: 0.9 }),
-      slots[kind].length
-    );
-    slots[kind].forEach(([x, y, z, color], i) => {
-      o.position.set(x, y, z);
-      o.updateMatrix();
-      mesh.setMatrixAt(i, o.matrix);
-      mesh.setColorAt(i, c.set(color));
-      o.position.y += 0.27;
-      o.updateMatrix();
-      label.setMatrixAt(i, o.matrix);
-    });
-    mesh.frustumCulled = false;
-    label.frustumCulled = false;
-    scene.add(mesh, label);
-  });
-  return leds;
+  return { leds, backlight: buildBottles(scene, SHELVES.map((y) => y + 0.06), -2.68, random) };
 }
 
 /* ── Scene ─────────────────────────────────────────────────────────────── */
@@ -418,8 +238,10 @@ function buildShelves(scene, woodMat, random) {
 export async function createPubScene(canvas, { view, isDark, reducedMotion }) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "low-power" });
   renderer.toneMapping = ACESFilmicToneMapping;
+  renderer.transmissionResolutionScale = 0.5;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;
 
   const loader = new TextureLoader();
   let planks;
@@ -478,7 +300,7 @@ export async function createPubScene(canvas, { view, isDark, reducedMotion }) {
   scene.add(wall);
 
   const shelfMat = new MeshStandardMaterial({ map: wood(4, 0.25), color: 0x9a6a48, roughness: 0.6 });
-  const leds = buildShelves(scene, shelfMat, random);
+  const { leds, backlight } = buildShelves(scene, shelfMat, random);
 
   // Counter with a brass foot rail along the front edge.
   const top = new Mesh(new BoxGeometry(20, 0.22, 3), new MeshStandardMaterial({ map: wood(5, 1), color: 0xb98a62, roughness: 0.34, envMapIntensity: 0.8 }));
@@ -525,7 +347,8 @@ export async function createPubScene(canvas, { view, isDark, reducedMotion }) {
     return lamp;
   });
 
-  const mugs = [buildMug(random, -1), buildMug(random, 1)];
+  const mugKit = createMugKit(random);
+  const mugs = [buildMug(mugKit, random, -1), buildMug(mugKit, random, 1)];
   const MUG_X = 0.92;
   mugs.forEach((m, i) => {
     m.group.position.set(i ? MUG_X : -MUG_X, 0, i ? 0.45 : 0.6);
@@ -631,6 +454,7 @@ export async function createPubScene(canvas, { view, isDark, reducedMotion }) {
     key.intensity = lerp(130, 95, day);
     lampLights.forEach((l) => { l.intensity = lerp(16, 8, day); });
     leds.forEach((l) => { l.material.opacity = lerp(0.5, 0.22, day); });
+    backlight.value = lerp(0.95, 0.75, day);
     lamps.forEach(({ glow, cone }) => {
       glow.material.opacity = lerp(0.6, 0.35, day);
       cone.material.opacity = lerp(0.075, 0.03, day);
@@ -690,19 +514,23 @@ export async function createPubScene(canvas, { view, isDark, reducedMotion }) {
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
   let level = reducedMotion ? 0.98 : 0;
   let time = 0;
+  let frame = 0;
   let last = 0;
   let raf = 0;
   let disposed = false;
   let paused = false;
-  let pixelRatio = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.75 : 1.5);
+  let isCompiled = false;
+  let pixelRatio = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.75 : 1.25);
   let slow = 0;
   let fast30 = false;
+  let canRefract = true;
+  let refracts = true;
   let skip = false;
 
   function renderFrame(dt) {
     const instant = reducedMotion;
     time += dt;
-    level = instant ? 0.98 : damp(level, 0.98, 1.5, dt);
+    level = instant ? 0.98 : damp(level, 0.98, 2.2, dt);
     day = instant ? dayGoal : damp(day, dayGoal, 2.5, dt);
     applyMood();
 
@@ -730,6 +558,15 @@ export async function createPubScene(canvas, { view, isDark, reducedMotion }) {
     }
     mugs.forEach((m, i) => m.update(clamp(level * (i ? 1 : 1.03), 0, 1), instant ? 0 : dt));
     updateToast(dt);
+    // The lamps and the sign sway slowly; only a toast needs a fresh shadow in every frame.
+    frame += 1;
+    if (toast >= 0 || frame % 4 === 1) renderer.shadowMap.needsUpdate = true;
+    // Refraction draws the scene twice, so it is kept for the hero, where the mugs are the subject.
+    const wantsRefraction = canRefract && currentView === "home" && window.scrollY < height * 0.6;
+    if (wantsRefraction !== refracts) {
+      refracts = wantsRefraction;
+      mugs.forEach((m) => m.setRefraction(refracts));
+    }
     renderer.render(scene, camera);
   }
 
@@ -745,10 +582,12 @@ export async function createPubScene(canvas, { view, isDark, reducedMotion }) {
     renderFrame(Math.min(raw, 0.05));
 
     // Lower the resolution, then the frame rate, if the device cannot keep up.
-    slow = raw > 0.045 && raw < 0.5 ? slow + 1 : Math.max(0, slow - 0.5);
+    slow = raw > (fast30 || window.scrollY > height ? 0.06 : 0.034) && raw < 0.5 ? slow + 1 : Math.max(0, slow - 0.5);
     if (slow > 30) {
       slow = 0;
-      if (pixelRatio > 0.8) {
+      if (refracts && pixelRatio <= 1) {
+        canRefract = false;
+      } else if (pixelRatio > 0.8) {
         pixelRatio = Math.max(0.75, pixelRatio * 0.75);
         renderer.setPixelRatio(pixelRatio);
         renderer.setSize(width, height, false);
@@ -759,7 +598,7 @@ export async function createPubScene(canvas, { view, isDark, reducedMotion }) {
   }
 
   function wake() {
-    if (disposed || paused || raf) return;
+    if (disposed || paused || raf || !isCompiled) return;
     if (reducedMotion) {
       raf = requestAnimationFrame(() => {
         raf = 0;
@@ -794,6 +633,22 @@ export async function createPubScene(canvas, { view, isDark, reducedMotion }) {
   resize();
   Object.assign(pose, goal);
   if (!reducedMotion) pose.z += 2.2; // short push-in when the bar appears
+  // Compile shaders off the main thread first, so the menu stays responsive meanwhile.
+  // The refraction pass draws into a linear target and therefore needs its own set of programs.
+  const linear = new WebGLRenderTarget(4, 4, { type: HalfFloatType });
+  mugs.forEach((m) => m.setRefraction(false));
+  const compiling = [renderer.compileAsync(scene, camera)];
+  mugs.forEach((m) => m.setRefraction(true));
+  compiling.push(renderer.compileAsync(scene, camera));
+  renderer.setRenderTarget(linear);
+  renderer.toneMapping = NoToneMapping;
+  compiling.push(renderer.compileAsync(scene, camera));
+  renderer.setRenderTarget(null);
+  renderer.toneMapping = ACESFilmicToneMapping;
+  await Promise.all(compiling);
+  linear.dispose();
+  isCompiled = true;
+  resize();
   renderFrame(0);
 
   window.addEventListener("scroll", onScroll, { passive: true });

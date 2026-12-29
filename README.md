@@ -29,7 +29,7 @@ browser ──► Vercel
 ## 3D pub theme
 
 - `src/three/pubScene.js` — the three.js bar (mugs, lamps, shelves, sign) behind every guest page. All geometry is
-  procedural; the only images are `public/textures/`. Loaded lazily by `src/components/PubBackdrop.jsx`; resolution and
+  procedural; the only images are `public/textures/`. Mugs and bottles live in `src/three/glassware.js`. Loaded lazily by `src/components/PubBackdrop.jsx`; resolution and
   frame rate drop on slow devices, and a CSS backdrop is used without WebGL.
 - `src/motion/useLive3d.js` — swing and tilt of category boards and dish cards.
 - `prefers-reduced-motion` turns the movement off. The admin panel is not affected.
