@@ -10,6 +10,7 @@ import { buildBottles, buildMug, createMugKit } from "./glassware";
 
 const { lerp, clamp, damp } = MathUtils;
 const BRASS = 0xc99a45;
+const PACE = 0.6; // speed of everything that moves in the bar; 1 is brisk, lower is calmer
 const SHELVES = [1.45, 2.85, 4.25];
 
 /* ── Small helpers ─────────────────────────────────────────────────────── */
@@ -527,7 +528,8 @@ export async function createPubScene(canvas, { view, isDark, reducedMotion }) {
   let refracts = true;
   let skip = false;
 
-  function renderFrame(dt) {
+  function renderFrame(elapsed) {
+    const dt = elapsed * PACE;
     const instant = reducedMotion;
     time += dt;
     level = instant ? 0.98 : damp(level, 0.98, 2.2, dt);

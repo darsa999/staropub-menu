@@ -6,6 +6,8 @@ import { useEffect, useRef } from "react";
  * are simulated, and the loop stops as soon as everything is at rest.
  */
 
+const PACE = 0.6; // speed of the swinging and tilting; lower is calmer
+
 const items = new Map();
 let observer = null;
 let raf = 0;
@@ -15,7 +17,7 @@ let lastY = 0;
 const isReduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function step(now) {
-  const dt = Math.min((now - last) / 1000, 0.034);
+  const dt = Math.min((now - last) / 1000, 0.034) * PACE;
   last = now;
   let isMoving = false;
 
@@ -67,7 +69,7 @@ function onScroll() {
   for (const s of items.values()) {
     if (!s.isVisible || s.delay > 0) continue;
     const limit = s.weight * 130;
-    s.velocity = Math.max(-limit, Math.min(limit, s.velocity + delta * s.weight));
+    s.velocity = Math.max(-limit, Math.min(limit, s.velocity + delta * s.weight * PACE));
   }
   wake();
 }
@@ -81,7 +83,7 @@ function onIntersect(entries) {
     entry.target.classList.toggle("is-live", s.isVisible);
     if (s.isVisible && !s.hasEntered) {
       s.hasEntered = true;
-      s.swing = -34 * s.weight;
+      s.swing = -22 * s.weight;
       s.delay = Math.min(order, 8) * 0.05;
       order += 1;
       entry.target.style.transform = `perspective(1000px) rotateX(${s.swing}deg)`;
@@ -120,7 +122,7 @@ export function useLive3d(kind = "tile", layout) {
     const s = {
       weight: isHanging ? 1 : 0.5,
       stiffness: isHanging ? 52 : 90,
-      damping: isHanging ? 4.2 : 9,
+      damping: isHanging ? 7.5 : 10,
       swing: 0, velocity: 0, tiltX: 0, tiltY: 0, goalX: 0, goalY: 0, lift: 0,
       delay: 0, isVisible: false, hasEntered: false, isHovered: false,
     };
