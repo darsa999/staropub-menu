@@ -150,6 +150,7 @@ function MainApp() {
         onOpenLanguageDrawer={openLanguageDrawer}
         onLogoClick={handleLogoClick}
         onNavigateToAbout={handleNavAbout}
+        hasLights={currentView !== "catalog"}
       />
 
       {currentView === "catalog" && (

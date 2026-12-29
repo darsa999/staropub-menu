@@ -7,6 +7,7 @@ import { useCartActions, useCartState } from "../context/CartContext";
 import { useSettings } from "../context/SettingsContext";
 import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
 import { useTimeout } from "../hooks/useTimeout";
+import { NewYearHat, NewYearLights } from "./NewYearDecor";
 
 /**
  * Clean SVG flag icons for language selector
@@ -99,7 +100,7 @@ function CartButton({ totalCount, openCart }) {
   );
 }
 
-export default function Header({ onOpenLanguageDrawer, onLogoClick, onNavigateToAbout }) {
+export default function Header({ onOpenLanguageDrawer, onLogoClick, onNavigateToAbout, hasLights = true }) {
   const { isDark, toggleTheme } = useTheme();
   const { language, setLanguage, t } = useLanguage();
   const { totalCount } = useCartState();
@@ -154,6 +155,7 @@ export default function Header({ onOpenLanguageDrawer, onLogoClick, onNavigateTo
 
   return (
     <header className="wood-beam sticky top-0 z-40 w-full">
+      {hasLights && <NewYearLights />}
       <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
           
@@ -170,15 +172,18 @@ export default function Header({ onOpenLanguageDrawer, onLogoClick, onNavigateTo
               }
             }}
           >
-            <div className="w-12 h-12 rounded-2xl overflow-hidden shadow-md shadow-amber-900/15 border border-amber-600/30 shrink-0 group-hover:scale-105 transition-transform bg-[#0a2318]">
-              <img
-                src="/logo-96.webp"
-                alt="StaroPub Logo"
-                width="48"
-                height="48"
-                decoding="async"
-                className="w-full h-full object-cover"
-              />
+            <div className="relative shrink-0">
+              <NewYearHat />
+              <div className="w-12 h-12 rounded-2xl overflow-hidden shadow-md shadow-amber-900/15 border border-amber-600/30 shrink-0 group-hover:scale-105 transition-transform bg-[#0a2318]">
+                <img
+                  src="/logo-96.webp"
+                  alt="StaroPub Logo"
+                  width="48"
+                  height="48"
+                  decoding="async"
+                  className="w-full h-full object-cover"
+                />
+              </div>
             </div>
             <div>
               <div className="flex items-center gap-1.5">

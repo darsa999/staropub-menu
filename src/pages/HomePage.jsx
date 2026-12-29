@@ -5,6 +5,7 @@ import CategoriesGrid from "../components/CategoriesGrid";
 import ViewSwitcherToggle from "../components/ViewSwitcherToggle";
 import LoadError from "../components/LoadError";
 import { useLanguage } from "../context/LanguageContext";
+import { NEW_YEAR } from "../season";
 
 const cheers = () => window.dispatchEvent(new CustomEvent("staropub:cheers"));
 
@@ -26,6 +27,7 @@ export default function HomePage({
       {/* The 3D bar (PubBackdrop) shows through here; tapping it clinks the mugs. */}
       <section className="hero" onClick={cheers}>
         <div className="hero-copy">
+          {NEW_YEAR && <p className="ny-greeting">{t("newYearGreeting").replace("{year}", NEW_YEAR.year)}</p>}
           <h2 className="hero-title">{t("heroTitle")}</h2>
           <p className="hero-text">{t("footerSlogan")}</p>
           <div className="flex flex-wrap gap-3" onClick={(e) => e.stopPropagation()}>

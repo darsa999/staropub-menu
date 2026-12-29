@@ -6,9 +6,10 @@ import { useViewMode } from "../context/ViewModeContext";
 import { useSettings } from "../context/SettingsContext";
 import { getResponsiveImageProps } from "../services/api";
 import { useTimeout } from "../hooks/useTimeout";
+import DishEffect from "./DishEffect";
 import { useLive3d } from "../motion/useLive3d";
 
-function ProductCard({ product, priority = false }) {
+function ProductCard({ product, effect, priority = false }) {
   const { t, getLocalizedField } = useLanguage();
   const { addItem } = useCartActions();
   const { viewMode } = useViewMode();
@@ -60,6 +61,7 @@ function ProductCard({ product, priority = false }) {
               decoding="async"
               className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"
             />
+            {effect && product.available && <DishEffect effect={effect} />}
             {!product.available && (
               <div className="absolute inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center">
                 <span className="text-white text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full bg-red-600/90">
@@ -139,6 +141,7 @@ function ProductCard({ product, priority = false }) {
               decoding="async"
               className="w-full h-full object-cover object-center "
             />
+            {effect && product.available && <DishEffect effect={effect} />}
             {!product.available && (
               <div className="absolute inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center">
                 <span className="text-white text-xs font-semibold px-2.5 py-1 rounded-full bg-red-600/90">

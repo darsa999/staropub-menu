@@ -7,6 +7,7 @@ import {
   TextureLoader, TorusGeometry, Vector2, WebGLRenderer, WebGLRenderTarget,
 } from "three";
 import { buildBottles, buildMug, createMugKit } from "./glassware";
+import { buildTree } from "./newYear";
 
 const { lerp, clamp, damp } = MathUtils;
 const BRASS = 0xc99a45;
@@ -236,7 +237,7 @@ function buildShelves(scene, woodMat, random) {
  * Builds the pub and starts rendering it into `canvas`.
  * Throws when WebGL is unavailable; the caller keeps the CSS backdrop then.
  */
-export async function createPubScene(canvas, { view, isDark, reducedMotion }) {
+export async function createPubScene(canvas, { view, isDark, reducedMotion, isNewYear }) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "low-power" });
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.transmissionResolutionScale = 0.5;
@@ -357,6 +358,12 @@ export async function createPubScene(canvas, { view, isDark, reducedMotion }) {
     scene.add(m.group);
   });
 
+  const tree = isNewYear ? buildTree(random, glowTex) : null;
+  if (tree) {
+    tree.group.position.set(0, 0, -0.95);
+    scene.add(tree.group);
+  }
+
   /* Lights */
   const ambient = new AmbientLight(0xffdcb0, 0.5);
   const key = new SpotLight(0xffc887, 130, 16, 0.75, 0.7, 1.7);
@@ -377,13 +384,14 @@ export async function createPubScene(canvas, { view, isDark, reducedMotion }) {
   sun.position.set(-6, 6, 7);
   scene.add(ambient, key, key.target, sun);
 
-  /* Floating dust in the lamp light */
-  const DUST = 90;
+  /* Dust floating up in the lamp light, or a light snowfall around New Year */
+  const DUST = isNewYear ? 130 : 90;
+  const DUST_RISE = isNewYear ? -0.32 : 0.05;
   const dustPos = new Float32Array(DUST * 3);
   for (let i = 0; i < DUST; i++) dustPos.set([(random() - 0.5) * 11, random() * 4.6, random() * 4.5 - 1.5], i * 3);
   const dustGeo = new BufferGeometry();
   dustGeo.setAttribute("position", new BufferAttribute(dustPos, 3));
-  const dust = new Points(dustGeo, new PointsMaterial({ map: glowTex, color: 0xffcf8a, size: 0.07, transparent: true, opacity: 0.55, depthWrite: false, blending: AdditiveBlending }));
+  const dust = new Points(dustGeo, new PointsMaterial({ map: glowTex, color: isNewYear ? 0xf4f8ff : 0xffcf8a, size: isNewYear ? 0.085 : 0.07, transparent: true, opacity: isNewYear ? 0.8 : 0.55, depthWrite: false, blending: AdditiveBlending }));
   scene.add(dust);
 
   /* Foam droplets thrown by a toast */
@@ -552,11 +560,13 @@ export async function createPubScene(canvas, { view, isDark, reducedMotion }) {
         pivot.rotation.x = Math.cos(time * 0.7 + phase) * 0.018;
       });
       for (let i = 0; i < DUST; i++) {
-        dustPos[i * 3 + 1] += dt * 0.05;
+        dustPos[i * 3 + 1] += dt * DUST_RISE;
         dustPos[i * 3] += Math.sin(time * 0.4 + i) * dt * 0.04;
         if (dustPos[i * 3 + 1] > 4.8) dustPos[i * 3 + 1] = 0;
+        else if (dustPos[i * 3 + 1] < 0) dustPos[i * 3 + 1] = 4.8;
       }
       dustGeo.attributes.position.needsUpdate = true;
+      tree?.update(time);
     }
     mugs.forEach((m, i) => m.update(clamp(level * (i ? 1 : 1.03), 0, 1), instant ? 0 : dt));
     updateToast(dt);

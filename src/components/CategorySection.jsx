@@ -2,6 +2,7 @@ import React from "react";
 import ProductCard from "./ProductCard";
 import ViewSwitcherToggle from "./ViewSwitcherToggle";
 import { useLanguage } from "../context/LanguageContext";
+import { effectForCategory } from "../motion/dishEffects";
 import { useViewMode } from "../context/ViewModeContext";
 
 export default function CategorySection({ category, isFirstSection = false }) {
@@ -9,6 +10,7 @@ export default function CategorySection({ category, isFirstSection = false }) {
   const { viewMode } = useViewMode();
   const title = getLocalizedField(category.title || category.name);
   const products = category.products || [];
+  const effect = effectForCategory(category);
 
   if (products.length === 0) return null;
 
@@ -42,6 +44,7 @@ export default function CategorySection({ category, isFirstSection = false }) {
           <ProductCard
             key={product.id}
             product={product}
+            effect={effect}
             priority={isFirstSection && index < 4}
           />
         ))}

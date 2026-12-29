@@ -1,5 +1,6 @@
 import React, { memo, useEffect, useRef, useState } from "react";
 import { useTheme } from "../context/ThemeContext";
+import { NEW_YEAR } from "../season";
 
 /**
  * The 3D pub behind every guest page. three.js is loaded after the menu has painted,
@@ -40,7 +41,7 @@ function PubBackdrop({ view }) {
       try {
         const { createPubScene } = await import("../three/pubScene");
         if (cancelled) return;
-        const pub = await createPubScene(canvas, { ...latest.current, reducedMotion });
+        const pub = await createPubScene(canvas, { ...latest.current, reducedMotion, isNewYear: Boolean(NEW_YEAR) });
         if (cancelled) {
           pub.dispose();
           return;
