@@ -30,6 +30,7 @@ browser ──► Vercel
 
 - `src/assets/lottie/` — animations shown over dish photos, drawn by `node scripts/build-lottie.mjs`. The category decides which one a dish
   gets (`src/motion/dishEffects.js`).
+- `src/dish/ingredients.js` — reads the ingredients of a dish from its Georgian name and description; the dish window takes the dish apart into them. A comma-separated description entered in the admin panel is enough for a new dish. Models: `src/three/ingredientModels.js`.
 - `src/season.js` — New Year decorations (tree, snow, lights, greeting) appear on 15 December and disappear after 14 January by themselves.
 - `src/three/pubScene.js` — the three.js bar (mugs, lamps, shelves, sign) behind every guest page. All geometry is
   procedural; the only images are `public/textures/`. Mugs and bottles live in `src/three/glassware.js`. Loaded lazily by `src/components/PubBackdrop.jsx`; resolution and

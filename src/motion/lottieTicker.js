@@ -11,16 +11,21 @@ const active = new Map();
 let raf = 0;
 let last = 0;
 let scrolledAt = -Infinity;
+let isResting = false; // a dish window covers the page
 
 const onScroll = () => {
   scrolledAt = performance.now();
+};
+
+const onRest = (e) => {
+  isResting = e.detail;
 };
 
 function tick(now) {
   raf = requestAnimationFrame(tick);
   const dt = Math.min(now - last, 100);
   last = now;
-  if (now - scrolledAt < SCROLL_REST) return;
+  if (isResting || now - scrolledAt < SCROLL_REST) return;
 
   let budget = Math.ceil((active.size * Math.max(dt, 16)) / FRAME_GAP);
   for (const s of active.values()) s.wait += dt;
@@ -41,6 +46,7 @@ export function play(animation) {
   if (active.has(animation)) return;
   if (active.size === 0) {
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("staropub:rest", onRest);
     last = performance.now();
     raf = requestAnimationFrame(tick);
   }
@@ -51,4 +57,5 @@ export function pause(animation) {
   if (!active.delete(animation) || active.size > 0) return;
   cancelAnimationFrame(raf);
   window.removeEventListener("scroll", onScroll);
+  window.removeEventListener("staropub:rest", onRest);
 }

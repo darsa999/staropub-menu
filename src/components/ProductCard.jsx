@@ -1,5 +1,5 @@
-import React, { memo, useState } from "react";
-import { ShoppingCart, Check } from "lucide-react";
+import React, { memo, useMemo, useState } from "react";
+import { ShoppingCart, Check, Layers } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 import { useCartActions } from "../context/CartContext";
 import { useViewMode } from "../context/ViewModeContext";
@@ -8,8 +8,9 @@ import { getResponsiveImageProps } from "../services/api";
 import { useTimeout } from "../hooks/useTimeout";
 import DishEffect from "./DishEffect";
 import { useLive3d } from "../motion/useLive3d";
+import { canTakeApart, ingredientsOf } from "../dish/ingredients";
 
-function ProductCard({ product, effect, priority = false }) {
+function ProductCard({ product, effect, onOpen, priority = false }) {
   const { t, getLocalizedField } = useLanguage();
   const { addItem } = useCartActions();
   const { viewMode } = useViewMode();
@@ -19,6 +20,16 @@ function ProductCard({ product, effect, priority = false }) {
   const schedule = useTimeout();
   const tileRef = useLive3d("tile");
   const rowRef = useLive3d("tile", viewMode);
+
+  const hasParts = useMemo(() => canTakeApart(ingredientsOf(product)), [product]);
+  const open = () => onOpen(product);
+
+  // Shows which dishes come apart into their ingredients.
+  const partsBadge = hasParts && (
+    <span aria-hidden="true" className="parts-badge">
+      <Layers className="w-4 h-4" />
+    </span>
+  );
 
   const handleAdd = (e) => {
     if (e) e.stopPropagation();
@@ -48,7 +59,7 @@ function ProductCard({ product, effect, priority = false }) {
     <>
       {/* ─── MOBILE LIST VIEW ROW (visible only when viewMode === 'list' on mobile/tablet < 1024px) ─── */}
       {viewMode === "list" && (
-        <div ref={rowRef} className="tile lg:hidden w-full p-2.5 flex items-center justify-between gap-3 sm:gap-4 group">
+        <div ref={rowRef} onClick={open} className="tile cursor-pointer lg:hidden w-full p-2.5 flex items-center justify-between gap-3 sm:gap-4 group">
           {/* Left: Square rounded food photo (w-28 h-28 sm:w-32 sm:h-32 rounded-2xl overflow-hidden flex-shrink-0 object-cover) */}
           <div className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-2xl overflow-hidden shrink-0 bg-gray-100 dark:bg-zinc-800 shadow-xs">
             <img
@@ -62,6 +73,7 @@ function ProductCard({ product, effect, priority = false }) {
               className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"
             />
             {effect && product.available && <DishEffect effect={effect} />}
+            {partsBadge}
             {!product.available && (
               <div className="absolute inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center">
                 <span className="text-white text-[10px] sm:text-xs font-semibold px-2 py-0.5 rounded-full bg-red-600/90">
@@ -76,7 +88,7 @@ function ProductCard({ product, effect, priority = false }) {
             {/* Dish title in bold Georgian typography at the top */}
             <div>
               <h3 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white leading-snug line-clamp-3">
-                {localizedTitle}
+                <button type="button" aria-haspopup="dialog" className="text-left">{localizedTitle}</button>
               </h3>
             </div>
 
@@ -124,7 +136,8 @@ function ProductCard({ product, effect, priority = false }) {
       {/* ─── GRID CARD (Used on mobile when viewMode === 'grid', and ALWAYS on desktop >= lg) ─── */}
       <div
         ref={tileRef}
-        className={`tile group w-full flex-col justify-between p-2.5 sm:p-3 ${
+        onClick={open}
+        className={`tile cursor-pointer group w-full flex-col justify-between p-2.5 sm:p-3 ${
           viewMode === "list" ? "hidden lg:flex" : "flex"
         }`}
       >
@@ -142,6 +155,7 @@ function ProductCard({ product, effect, priority = false }) {
               className="w-full h-full object-cover object-center "
             />
             {effect && product.available && <DishEffect effect={effect} />}
+            {partsBadge}
             {!product.available && (
               <div className="absolute inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center">
                 <span className="text-white text-xs font-semibold px-2.5 py-1 rounded-full bg-red-600/90">
@@ -153,7 +167,7 @@ function ProductCard({ product, effect, priority = false }) {
 
           {/* Product Title: Clear Georgian typography */}
           <h3 className="text-sm sm:text-base font-semibold text-gray-900 dark:text-zinc-100 leading-snug line-clamp-3 px-1">
-            {localizedTitle}
+            <button type="button" aria-haspopup="dialog" className="text-left">{localizedTitle}</button>
           </h3>
         </div>
 

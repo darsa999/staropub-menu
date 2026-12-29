@@ -5,7 +5,7 @@ import { useLanguage } from "../context/LanguageContext";
 import { effectForCategory } from "../motion/dishEffects";
 import { useViewMode } from "../context/ViewModeContext";
 
-export default function CategorySection({ category, isFirstSection = false }) {
+export default function CategorySection({ category, onOpenDish, isFirstSection = false }) {
   const { getLocalizedField } = useLanguage();
   const { viewMode } = useViewMode();
   const title = getLocalizedField(category.title || category.name);
@@ -45,6 +45,7 @@ export default function CategorySection({ category, isFirstSection = false }) {
             key={product.id}
             product={product}
             effect={effect}
+            onOpen={onOpenDish}
             priority={isFirstSection && index < 4}
           />
         ))}

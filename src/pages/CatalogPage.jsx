@@ -3,6 +3,8 @@ import { ArrowLeft, UtensilsCrossed, X } from "lucide-react";
 import SearchBar from "../components/SearchBar";
 import CategorySection from "../components/CategorySection";
 import LoadError from "../components/LoadError";
+import DishWindow from "../components/DishWindow";
+import { useDishWindow } from "../hooks/useDishWindow";
 import { useLanguage } from "../context/LanguageContext";
 
 export default function CatalogPage({
@@ -15,6 +17,7 @@ export default function CatalogPage({
   onRetry,
 }) {
   const { t } = useLanguage();
+  const { dish, openDish, closeDish } = useDishWindow();
 
   return (
     <div className="w-full pt-6">
@@ -105,9 +108,12 @@ export default function CatalogPage({
           <CategorySection
             key={category.id}
             category={category}
+            onOpenDish={openDish}
             isFirstSection={catIndex === 0}
           />
         ))}
+
+      {dish && <DishWindow key={dish.id} product={dish} onClose={closeDish} />}
     </div>
   );
 }
